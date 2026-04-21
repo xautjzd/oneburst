@@ -31,10 +31,12 @@ class SupabaseHistoryRepository(ABCHistoryRepository):
 
     Dependencies Inversion: depends on abstract Client interface,
     can be swapped for testing or other backends.
+    Supports user isolation via owner_id.
     """
 
-    def __init__(self, client: Client):
+    def __init__(self, client: Client, owner_id: Optional[str] = None):
         self._client = client
+        self._owner_id = owner_id
 
     async def save(self, command: SaveHistoryCommand) -> str:
         contents_list = []
@@ -65,7 +67,7 @@ class SupabaseHistoryRepository(ABCHistoryRepository):
                 }
             contents_list.append(content_item)
 
-        record_resp = self._client.table("generation_records").insert({
+        record_data = {
             "topic": command.topic,
             "goal": command.goal,
             "platforms": command.platforms,
@@ -75,7 +77,14 @@ class SupabaseHistoryRepository(ABCHistoryRepository):
             "llm_model": command.llm_model,
             "reference_text": command.reference_text,
             "analysis_strength": command.analysis_strength,
-        }).execute()
+        }
+        
+        if self._owner_id:
+            record_data["owner_id"] = self._owner_id
+        
+        record_resp = self._client.table("generation_records").insert(
+            record_data
+        ).execute()
 
         record_id = record_resp.data[0]["id"]
 
@@ -117,27 +126,17 @@ class SupabaseHistoryRepository(ABCHistoryRepository):
 
     async def get_by_id(self, record_id: str) -> Optional[HistoryDetailItem]:
         try:
-            result = self._client.rpc(
-                "get_history_detail",
-                {"p_record_id": record_id},
-            ).execute()
-
-            print(f"[DEBUG] RPC result: data={result.data}, count={result.count}", file=sys.stderr)
+            query = self._client.table("generation_records").select("*").eq("id", record_id)
+            
+            if self._owner_id:
+                query = query.eq("owner_id", self._owner_id)
+            
+            result = query.execute()
 
             if not result.data:
-                print(f"[DEBUG] No data returned for record_id: {record_id}", file=sys.stderr)
                 return None
 
-            raw = None
-            if isinstance(result.data, list) and len(result.data) > 0:
-                raw = result.data[0]
-            elif isinstance(result.data, dict):
-                raw = result.data
-
-            if raw is None:
-                print(f"[DEBUG] Raw is None for record_id: {record_id}", file=sys.stderr)
-                return None
-
+            raw = result.data[0]
             return self._parse_detail(raw)
         except Exception as e:
             logger.error(f"Error in get_by_id: {e}")
@@ -153,6 +152,9 @@ class SupabaseHistoryRepository(ABCHistoryRepository):
         query = self._client.table("generation_records").select(
             "id, topic, goal, platforms, created_at"
         )
+
+        if self._owner_id:
+            query = query.eq("owner_id", self._owner_id)
 
         if search:
             query = query.ilike("topic", f"%{search}%")
@@ -191,9 +193,12 @@ class SupabaseHistoryRepository(ABCHistoryRepository):
         )
 
     async def delete(self, record_id: str) -> bool:
-        result = self._client.table("generation_records").delete().eq(
-            "id", record_id
-        ).execute()
+        query = self._client.table("generation_records").delete().eq("id", record_id)
+        
+        if self._owner_id:
+            query = query.eq("owner_id", self._owner_id)
+        
+        result = query.execute()
         return len(result.data) > 0
 
     def _parse_detail(self, raw: dict) -> HistoryDetailItem:

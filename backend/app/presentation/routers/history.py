@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.domain.repositories import ABCHistoryRepository
-from app.presentation.dependencies import get_history_repository
+from app.presentation.dependencies import get_history_repository_for_service
 
 router = APIRouter(prefix="/api/history", tags=["history"])
 
@@ -16,7 +16,7 @@ async def list_history(
     size: int = 10,
     platform: str | None = None,
     search: str | None = None,
-    repo: ABCHistoryRepository = Depends(get_history_repository),
+    repo: ABCHistoryRepository = Depends(get_history_repository_for_service),
 ):
     """List generation history with pagination."""
     result = await repo.list(
@@ -45,7 +45,7 @@ async def list_history(
 @router.get("/{record_id}")
 async def get_history_detail(
     record_id: str,
-    repo: ABCHistoryRepository = Depends(get_history_repository),
+    repo: ABCHistoryRepository = Depends(get_history_repository_for_service),
 ):
     """Get full history detail by ID."""
     detail = await repo.get_by_id(record_id)
@@ -95,7 +95,7 @@ async def get_history_detail(
 @router.delete("/{record_id}")
 async def delete_history(
     record_id: str,
-    repo: ABCHistoryRepository = Depends(get_history_repository),
+    repo: ABCHistoryRepository = Depends(get_history_repository_for_service),
 ):
     """Delete a history record."""
     deleted = await repo.delete(record_id)

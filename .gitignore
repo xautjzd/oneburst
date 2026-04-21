@@ -1,40 +1,117 @@
 # =====================
-# 前端 (Vite + TypeScript)
+# 前端 (Vite + React + TypeScript)
 # =====================
-frontend/node_modules
-frontend/dist
-frontend/dist-ssr
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
 frontend/*.local
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
 
 # =====================
 # 后端 (Python/FastAPI)
 # =====================
+# Python
 backend/__pycache__/
-backend/.pytest_cache/
-backend/.mypy_cache/
+backend/**/__pycache__/
 backend/*.py[cod]
 backend/*$py.class
+backend/**/*.py[cod]
+backend/**/*$py.class
+
+# 缓存目录
+backend/.pytest_cache/
+backend/.mypy_cache/
+backend/.ruff_cache/
+backend/.coverage
+backend/htmlcov/
+backend/.tox/
+backend/.nox/
+
+# 虚拟环境
+backend/venv/
+backend/.venv/
+backend/env/
+backend/ENV/
+
+# 环境变量文件（敏感信息）
 backend/.env
 backend/.env.bak
 backend/.env.local
-backend/venv/
-backend/.venv/
+backend/.env.*.local
+backend/.env.production
+backend/.env.development
 backend/data/llm_config.json
 
 # =====================
 # 通用
 # =====================
+# 日志文件
 *.log
-*.tmp
-.DS_Store
-Thumbs.db
+*.log.*
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
-# IDE
-.idea/
-.vscode/
+# 临时文件
+*.tmp
+*.temp
 *.swp
 *.swo
+*~
 
-# 测试
+# 操作系统文件
+.DS_Store
+Thumbs.db
+*.lnk
+
+# IDE 和编辑器
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# 测试覆盖报告
 coverage/
 *.cover
+*.coverage
+.coverage.*
+coverage.xml
+*.lcov
+
+# 构建产物
+build/
+out/
+*.tsbuildinfo
+
+# 依赖锁文件（可选，根据需要决定是否忽略）
+# frontend/package-lock.json
+# frontend/yarn.lock
+# frontend/pnpm-lock.yaml
+
+# 上传/生成的文件
+uploads/
+staticfiles/
+media/
+
+# 数据库文件
+*.db
+*.sqlite
+*.sqlite3
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# CI/CD
+.github/workflows/*.yml.local

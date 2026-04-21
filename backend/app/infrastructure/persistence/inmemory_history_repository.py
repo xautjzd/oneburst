@@ -24,10 +24,12 @@ class InMemoryHistoryRepository(ABCHistoryRepository):
     """In-memory implementation for development/testing.
 
     Same interface as SupabaseHistoryRepository - swap via DI.
+    Note: For dev mode without auth, owner_id is ignored.
     """
 
-    def __init__(self):
+    def __init__(self, owner_id: Optional[str] = None):
         self._records: dict[str, dict] = {}
+        self._owner_id = owner_id
 
     async def save(self, command: SaveHistoryCommand) -> str:
         record_id = str(uuid.uuid4())

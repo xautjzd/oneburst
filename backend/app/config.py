@@ -14,6 +14,12 @@ class Settings(BaseSettings):
     # Supabase
     supabase_url: str = ""
     supabase_service_key: str = ""
+    supabase_anon_key: str = ""
+
+    @property
+    def supabase_anon_key_effective(self) -> str:
+        """Get effective anon key: use anon_key if set, otherwise use service_key as fallback."""
+        return self.supabase_anon_key or self.supabase_service_key
 
     # LLM API Keys (BYOK)
     openai_api_key: str = ""

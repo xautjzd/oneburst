@@ -1,11 +1,18 @@
 import { AppShell } from './components/layout/AppShell'
 import { GeneratePage } from './pages/GeneratePage'
 import { HistoryPage } from './pages/HistoryPage'
+import { LoginPage } from './pages/LoginPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { useAuthStore } from './stores/authStore'
 import { useUIStore } from './stores/uiStore'
 
 function App() {
   const { activePage, toasts, dismissToast } = useUIStore()
+  const { isAuthenticated } = useAuthStore()
+
+  if (!isAuthenticated) {
+    return <LoginPage />
+  }
 
   return (
     <AppShell>

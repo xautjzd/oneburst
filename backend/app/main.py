@@ -6,14 +6,23 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from supabase import create_client, Client
 
 from app.config import settings
-from app.presentation.routers import config, generation, history, models, reference
+from app.presentation.routers import auth, config, generation, history, models, reference
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup
+    # Startup: Initialize Supabase clients
+    if settings.supabase_url and settings.supabase_service_key:
+        # Service key client (admin operations, bypasses RLS)
+        supabase_service: Client = create_client(settings.supabase_url, settings.supabase_service_key)
+        app.state.supabase = supabase_service
+        
+        # Anon key client (auth operations, respects RLS)
+        supabase_anon: Client = create_client(settings.supabase_url, settings.supabase_anon_key_effective)
+        app.state.supabase_anon = supabase_anon
     yield
     # Shutdown
 
@@ -35,6 +44,7 @@ app.add_middleware(
 )
 
 # Routers
+app.include_router(auth.router)
 app.include_router(config.router)
 app.include_router(generation.router)
 app.include_router(reference.router)
